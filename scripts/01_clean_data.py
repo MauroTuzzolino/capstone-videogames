@@ -22,6 +22,10 @@ df["release_year"] = df["release_date"].dt.year
 df = df[(df["release_year"] >= 2000) & (df["release_year"] <= 2024)]
 print(f"Righe dopo filtro anni 2000-2024: {len(df)}")
 
+# Escludiamo "All" (dato aggregato multi-piattaforma, non una vera piattaforma)
+df = df[df["console"] != "All"]
+print(f"Righe dopo esclusione 'All': {len(df)}")
+
 # ============================================
 # STEP 4: Raggruppamento piattaforme in famiglie
 # ============================================
@@ -36,6 +40,8 @@ platform_map = {
     "GC": "Nintendo", "Wii": "Nintendo", "WiiU": "Nintendo", "NS": "Nintendo",
     "GBA": "Nintendo", "DS": "Nintendo", "DSi": "Nintendo", "DSiW": "Nintendo",
     "3DS": "Nintendo", "VC": "Nintendo", "WW": "Nintendo", "iQue": "Nintendo",
+    "GB": "Nintendo", "GBC": "Nintendo", "N64": "Nintendo",
+    "NES": "Nintendo", "SNES": "Nintendo",
 
     "PC": "PC", "OSX": "PC", "Linux": "PC",
 

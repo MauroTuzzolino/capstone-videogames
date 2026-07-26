@@ -1,5 +1,11 @@
 # Note di progetto — Capstone Videogames
 
+## Setup Git (data: 26/07/2026)
+Creato .gitignore per escludere ambiente virtuale (venv/) e file cache Python.
+Dataset (raw + processed) tenuti versionati nel repo (7.9 MB, ben sotto il
+limite GitHub di 100MB) per rendere il progetto immediatamente riproducibile
+da chi lo clona, senza dover riscaricare da Kaggle.
+
 ## Step 1 — Scelta del dataset (data: 26/07/2026)
 Dataset scelto: "Video Game Sales with Ratings" (Kaggle, autore sidtwr)
 URL: https://www.kaggle.com/datasets/sidtwr/videogames-sales-dataset
