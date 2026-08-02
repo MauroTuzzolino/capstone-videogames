@@ -74,3 +74,52 @@ Decisioni prese:
 3. PIATTAFORME: da raggruppare in famiglie (PlayStation, Xbox, Nintendo, PC, altro/retro)
    nello script di pulizia, per rendere il confronto leggibile
 4. Colonna "img" (link boxart): scartata, non utile all'analisi
+
+## Step 4 — Script di pulizia dati (data: 26/07/2026)
+Creato scripts/01_clean_data.py. Pipeline:
+1. Caricamento raw (64.016 righe)
+2. Rimozione colonna "img" (non utile all'analisi)
+3. Parsing release_date, filtro anni 2000-2024 → 44.594 righe
+4. Esclusione valore "console" = "All" (dato aggregato, non piattaforma reale) → 43.711 righe
+5. Mappatura console → platform_family (PlayStation, Xbox, Nintendo, PC, Mobile, Sega, Altro/Retro)
+6. Split in due dataset puliti:
+   - videogames_sales_clean.csv (17.165 righe, richiede total_sales presente)
+   - videogames_quality_clean.csv (6.142 righe, richiede critic_score presente)
+
+Distribuzione finale per famiglia:
+PlayStation 13.191 | Nintendo 12.674 | PC 9.500 | Xbox 6.274 |
+Mobile 1.195 | Sega 533 | Altro/Retro 344
+
+Correzione applicata durante il testing: GB/GBC/N64/NES/SNES erano stati
+dimenticati nella mappatura Nintendo iniziale; corretto dopo controllo
+del contenuto di "Altro/Retro". Escluso anche il valore "All" (883 righe),
+che rappresentava dati aggregati multi-piattaforma non utilizzabili nel confronto.
+
+File salvati in: data/processed/
+
+## Step 5 — Import e modellazione in Power BI (data: 02/08/2026)
+Importati i due CSV puliti (videogames_sales_clean, videogames_quality_clean).
+Controllati e corretti i tipi di dato (release_year → intero, colonne sales
+e critic_score → decimale).
+
+Creata relazione tra le tabelle tramite chiave composita:
+chiave_univoca = title + console + release_year (concatenati con "|")
+Motivazione: nessuna colonna singola era sufficientemente univoca (es. stesso
+titolo su più piattaforme), serviva una combinazione di campi.
+Relazione impostata come molti-a-molti.
+
+## Correzione — Bug formato release_year (data: 02/08/2026)
+In Power BI, release_year mostrava valori errati (es. 2013 → 20130) a causa
+di ".0" residuo nel CSV (pandas aveva salvato release_year come float per
+via di alcune date NaT). Corretto in Python usando .astype("Int64") invece
+di .dt.year semplice, che gestisce interi con valori mancanti senza aggiungere ".0".
+Rigenerati i CSV e aggiornato il dataset in Power BI.
+
+## Osservazione — Copertura temporale dataset vendite (data: 02/08/2026)
+Il dataset videogames_sales_clean, pur filtrato per il range 2000-2024, mostra
+in pratica un anno massimo effettivo di ~2020, non 2024.
+Motivazione: total_sales è un dato che si consolida nel tempo; i titoli 2021-2024
+sono troppo recenti per avere cifre di vendita stabili, quindi molte righe hanno
+total_sales mancante e vengono escluse dal dataset vendite (non dal dataset qualità).
+Conseguenza: la dashboard "vendite" va letta come rappresentativa del periodo
+2000-~2020, mentre la dashboard "qualità/rating" copre più correttamente fino al 2024.

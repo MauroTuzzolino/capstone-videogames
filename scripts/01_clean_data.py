@@ -16,7 +16,7 @@ df = df.drop(columns=["img"])
 # ============================================
 # Convertiamo la data (formato gg-mm-aaaa) in tipo data vero
 df["release_date"] = pd.to_datetime(df["release_date"], format="%d-%m-%Y", errors="coerce")
-df["release_year"] = df["release_date"].dt.year
+df["release_year"] = df["release_date"].dt.year.astype("Int64")
 
 # Filtro range 2000-2024
 df = df[(df["release_year"] >= 2000) & (df["release_year"] <= 2024)]
