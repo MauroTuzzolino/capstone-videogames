@@ -1,0 +1,91 @@
+{
+  "name": "Dark Gaming Neon",
+  "dataColors": [
+    "#00D9FF",
+    "#39FF14",
+    "#FF2079",
+    "#FFB800",
+    "#B620E0",
+    "#FF5E00",
+    "#5A5A6E"
+  ],
+  "background": "#1A1A2E",
+  "foreground": "#F0F0F5",
+  "tableAccent": "#00D9FF",
+  "good": "#39FF14",
+  "neutral": "#FFB800",
+  "bad": "#FF2079",
+  "maximum": "#00D9FF",
+  "center": "#B620E0",
+  "minimum": "#1A1A2E",
+  "null": "#5A5A6E",
+  "visualStyles": {
+    "*": {
+      "*": {
+        "background": [
+          {
+            "show": true,
+            "color": { "solid": { "color": "#20203A" } },
+            "transparency": 0
+          }
+        ],
+        "border": [
+          {
+            "show": true,
+            "color": { "solid": { "color": "#3A3A5A" } },
+            "radius": 6
+          }
+        ],
+        "outspacePane": [
+          {
+            "backgroundColor": { "solid": { "color": "#1A1A2E" } }
+          }
+        ],
+        "title": [
+          {
+            "show": true,
+            "fontColor": { "solid": { "color": "#F0F0F5" } },
+            "fontSize": 14,
+            "bold": true,
+            "fontFamily": "Segoe UI Semibold"
+          }
+        ],
+        "*": []
+      }
+    },
+    "card": {
+      "*": {
+        "labels": [
+          {
+            "color": { "solid": { "color": "#00D9FF" } },
+            "fontSize": 32,
+            "bold": true
+          }
+        ],
+        "categoryLabels": [
+          {
+            "color": { "solid": { "color": "#F0F0F5" } },
+            "fontSize": 12
+          }
+        ]
+      }
+    }
+  },
+  "textClasses": {
+    "title": {
+      "fontFace": "Segoe UI Semibold",
+      "color": "#F0F0F5",
+      "fontSize": 16
+    },
+    "label": {
+      "fontFace": "Segoe UI",
+      "color": "#F0F0F5",
+      "fontSize": 11
+    },
+    "callout": {
+      "fontFace": "Segoe UI Semibold",
+      "color": "#00D9FF",
+      "fontSize": 32
+    }
+  }
+}

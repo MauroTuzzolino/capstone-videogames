@@ -123,3 +123,127 @@ sono troppo recenti per avere cifre di vendita stabili, quindi molte righe hanno
 total_sales mancante e vengono escluse dal dataset vendite (non dal dataset qualità).
 Conseguenza: la dashboard "vendite" va letta come rappresentativa del periodo
 2000-~2020, mentre la dashboard "qualità/rating" copre più correttamente fino al 2024.
+
+## Step 6 — Costruzione Pagina 1 "Overview" (data: 02/08/2026)
+Creata prima pagina della dashboard con:
+- 4 card KPI: Vendite Totali (Somma), Numero di Giochi (Conteggio distinto),
+  Numero di Piattaforme (Conteggio distinto), range anni Dal/Al (misure DAX
+  Anno Min / Anno Max con FORMAT() per evitare l'arrotondamento automatico
+  in "K" delle Unità di visualizzazione delle card)
+- Grafico a barre: Vendite Totali per Piattaforma (con platform_family anche
+  in Legenda, per colorare ogni barra secondo il tema)
+- Grafico a linee: Trend Vendite 2000-2024
+- Slicer: Genere (dropdown) e Anno di Rilascio (slider "Tra", stile range)
+
+Bug risolto durante la costruzione: release_year mostrava "20K" invece di
+"2000"/"2024" nelle card Dal/Al a causa delle Unità di visualizzazione non
+disponibili/non trovate nel pannello Formato — risolto sostituendo il campo
+diretto con misure DAX basate su FORMAT(), che restituendo testo puro
+bypassano il problema.
+
+## Step 7 — Costruzione Pagina 2 "Generi per Piattaforma" (data: 04/08/2026)
+Creata seconda pagina con:
+- Matrice: Generi (righe) x Famiglia piattaforma (colonne) x Totale vendite
+  (valori), con formattazione condizionale attiva (colore sfondo a sfumatura,
+  minimo = colore sfondo tema #1A1A2E, massimo = ciano neon #00D9FF) per
+  renderla una vera heatmap leggibile
+- Grafico a barre in pila 100%: Composizione % Generi per Piattaforma
+- Slicer: Anno di rilascio (range)
+- Due misure DAX aggiunte per riempire lo spazio libero vicino allo slicer:
+  - Genere Top: genere con vendite totali più alte (TOPN su ALL(genre))
+  - Piattaforma Top: piattaforma leader per vendite (TOPN su ALL(platform_family))
+  mostrate in due card ("Genere più venduto" / "Piattaforma Leader")
+
+Risultato: Sports risulta il genere più venduto, PlayStation la piattaforma leader.
+
+## Step 8 — Costruzione Pagina 3 "Qualità e Rating" (data: 04/08/2026)
+Creata terza pagina, basata principalmente su videogames_quality_clean:
+- Grafico a barre: Rating Medio per Piattaforma (aggregazione critic_score = Media,
+  mai Somma, trattandosi di un punteggio e non di una quantità additiva)
+- Grafico a dispersione: Rating della Critica (asse X) vs Vendite Totali (asse Y),
+  con Dettagli = title (non solo platform_family, altrimenti Power BI aggrega
+  tutto in 7 punti-media invece di mostrare la vera dispersione per singolo gioco),
+  Legenda = platform_family
+- Slicer: Genere e Piattaforma (dropdown)
+- Card: Rating Medio generale (72,02)
+
+Osservazione dal grafico a dispersione: la maggior parte dei titoli si concentra
+su vendite contenute indipendentemente dal rating, ma i picchi di vendita più
+alti (800K+) si registrano quasi solo tra i giochi con rating alto (70+) — un
+rating alto sembra necessario ma non sufficiente per il successo commerciale.
+
+DA COMPLETARE su questa pagina:
+- Aggiungere linea di tendenza sullo scatter plot (Formato > Linea di tendenza)
+- Ridimensionare scatter e colonna destra per eliminare spazio vuoto in alto
+
+## Step 9 — Tema grafico personalizzato (data: 05/08/2026)
+Creato e importato tema JSON custom "Dark Gaming Neon": sfondo blu scuro
+(#1A1A2E), 7 colori neon per le famiglie piattaforma (ciano, verde, magenta,
+ambra, viola, arancio, grigio), testo chiaro (#F0F0F5). Applicato a tutte
+le pagine tramite Visualizza > Temi > Sfoglia temi.
+File salvato anche in powerbi/tema_dark_gaming.json, versionato nel repo.
+
+## Step 10 — Rifinitura estetica pagine (data: 05/08/2026)
+Interventi di pulizia layout su tutte le pagine:
+- Rimossa legenda ridondante dai grafici a barre dove le categorie erano
+  già leggibili dall'asse (Pagina 1, Pagina 3)
+- Etichette dati attivate dove necessario per leggibilità
+- Slicer standardizzati in formato dropdown per coerenza tra le pagine
+- Formattazione condizionale (heatmap) attivata sulla matrice di Pagina 2
+- Decimali superflui (",00") rimossi dai valori della matrice
+- Ridimensionamento elementi per eliminare spazi vuoti nel canvas (Pagina 1
+  e Pagina 2 completate; Pagina 3 ancora da sistemare, vedi Step 8)
+
+## Step 11 — README.md (data: 05/08/2026)
+Creato README.md completo in root del progetto: presentazione, obiettivo,
+tecnologie, fonte dati con nota metodologica, struttura repository, pipeline
+ETL riassunta, struttura dashboard per pagina, principali insight.
+
+## Step 12 — Costruzione Pagina 4 "Multi-piattaforma vs Esclusive" (data: 06/08/2026)
+Creata quarta pagina su videogames_sales_clean. Due nuove colonne calcolate DAX:
+
+- Numero Piattaforme = CALCULATE(DISTINCTCOUNT(console), ALLEXCEPT(tabella, title))
+  Conta quante piattaforme diverse ha lo stesso titolo, ignorando ogni altro filtro
+  di riga tranne il titolo stesso (ALLEXCEPT). Verificato che il dato fosse corretto
+  filtrando un titolo noto ("007: Quantum of Solace") su una tabella temporanea:
+  inizialmente sembrava dare "36" invece di "6" piattaforme, ma era solo un artefatto
+  di aggregazione (Somma applicata a un valore già ripetuto identico su ogni riga
+  dello stesso titolo, anziché Primo valore/Massimo) — i dati sorgente erano corretti,
+  nessuna pulizia aggiuntiva necessaria in Python.
+
+- Tipo Uscita = IF(Numero Piattaforme = 1, "Esclusiva", "Multi-piattaforma")
+
+Visualizzazioni create:
+- Grafico a barre raggruppate: Numero Titoli per Tipo di Uscita e Piattaforma
+  (Asse = Tipo Uscita, Legenda = platform_family, Valori = title conteggio distinto)
+- Grafico a barre: Vendite Medie per Tipo di Uscita (total_sales aggregato a Media,
+  non Somma, per confrontare la vendita media di ogni singola pubblicazione)
+- Due card: Titoli Esclusivi (8.327) e Titoli Multi-piattaforma (3.092), filtrate
+  sul campo Tipo Uscita
+- Slicer: Genere (dropdown)
+
+Risultati principali:
+- Le uscite multi-piattaforma vendono in media oltre il doppio rispetto alle
+  esclusive (~43 vs ~18). Nota interpretativa aggiunta al README: possibile bias
+  di selezione (i publisher tendono a rendere multi-piattaforma i titoli già
+  considerati più promettenti), non necessariamente rapporto causa-effetto diretto
+- Le esclusive sono comunque la maggioranza dei titoli (8.327 vs 3.092)
+- Tra le esclusive domina Nintendo, tra le multi-piattaforma domina PlayStation;
+  Xbox ha pochissime esclusive ma un buon numero di titoli multi-piattaforma,
+  coerente con la strategia Microsoft recente orientata al cross-platform
+
+DA COMPLETARE su questa pagina:
+- Slicer Genere ancora da convertire in stile dropdown per coerenza con le altre pagine
+- Etichette dati da attivare sul grafico a barre raggruppate
+- Reinserire/riposizionare il grafico "Vendite Medie per Tipo di Uscita" sulla pagina
+
+## Step 13 — Aggiornamento README.md (data: 10/08/2026)
+Aggiornato README con: domanda di ricerca sulla Pagina 4, tema visivo custom
+citato in tecnologie/struttura/dashboard, descrizione Pagina 4, insight aggiornati
+con i risultati multi-piattaforma vs esclusive (inclusa nota su correlazione/causalità).
+
+Ancora da fare prima della consegna finale:
+- Completare i ritocchi rimasti in sospeso su Pagina 3 (linea di tendenza, resize)
+  e Pagina 4 (dropdown genere, etichette dati, grafico vendite medie da reinserire)
+- Giro finale di coerenza estetica su tutte e 4 le pagine insieme
+- Aggiungere screenshot delle pagine finali al README
